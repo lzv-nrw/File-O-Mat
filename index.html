@@ -29,7 +29,10 @@
     <a href="https://www.lzv.nrw/">
       <img src="lzv-nrw-logo.png" alt="LZV NRW Logo" class="header-logo">
     </a>
-    <h1 class="header-title"><a href="https://www.lzv.nrw/file-o-mat/">File-O-Mat</a></h1>
+    <div class="header-right">
+      <h1 class="header-title"><a href="https://www.lzv.nrw/file-o-mat/">File-O-Mat</a></h1>
+      <button type="button" id="languageSwitchButton" class="btn btn-sm btn-outline-secondary language-switch-btn" onclick="fnSwitchLanguage()">EN</button>
+    </div>
   </div>
 </header>
 
@@ -40,11 +43,11 @@
 	<div class="row border border-dark rounded p-4 mb-3">
 		<div class="col align-self-center">
 			<div id="descriptionHeading2">
-				<p>Ein einfach zu bedienender Fragebogen, der hilft, Dateiformate auf ihre Eignung zur Langzeitverfügbarkeit zu evaluieren.</p>
+				<p id="descriptionText">Ein einfach zu bedienender Fragebogen, der hilft, Dateiformate auf ihre Eignung zur Langzeitverfügbarkeit zu evaluieren.</p>
 			</div>
 			
 			<div class="form-group mt-4 mb-0">
-				<label for="formatNote"><strong>Zu evaluierendes Dateiformat (z.B. PDF, TIFF, XML):</strong></label>
+				<label for="formatNote" id="formatLabel"><strong>Zu evaluierendes Dateiformat (z.B. PDF, TIFF, XML):</strong></label>
 				<input type="text" class="form-control form-control-lg" id="formatNote" placeholder="Formatname hier eingeben...">
 			</div>
 		</div>
@@ -60,7 +63,7 @@
 <section id="sectionExplanationPage" style="display:none;">
 	<div class="row border border-dark rounded p-4 mb-3">
 		<div class="col align-self-center">
-			<div id="explanationHeading2"><h2>Hinweise zur Evaluierung</h2></div>
+			<div id="explanationHeading2"><h2 id="explanationHeading">Hinweise zur Evaluierung</h2></div>
 			
 			<div id="descriptionExplanation" class=""></div>
 		</div>
@@ -102,7 +105,7 @@
 	<section id="sectionResults" style="display:none;">
 		<div class="row" id="results">
 			<div class="col">
-				<div id="resultsHeading"><h2>Auswertung nach Kriterien</h2></div>
+				<div id="resultsHeading"><h2 id="resultsHeadingText">Auswertung nach Kriterien</h2></div>
 				
 				<!-- Hier landen die einzelnen Kriterien -->
 				<div id="resultsShort"></div>
@@ -115,10 +118,10 @@
 
 				<!-- EXPORT & DRUCK BUTTONS (hier direkt eingebettet) -->
 				<div id="resultsExport" class="mt-4 mb-5 text-right">
-					<button type="button" class="btn btn-secondary mr-2" onclick="window.print();">
+					<button type="button" class="btn btn-secondary mr-2" id="resultsPrintButton" onclick="window.print();">
 						Als PDF / Drucken
 					</button>
-					<button type="button" class="btn btn-success" onclick="fnExportHTML();">
+					<button type="button" class="btn btn-success" id="resultsExportButton" onclick="fnExportHTML();">
 						Auswertung als HTML exportieren
 					</button>
 				</div>
@@ -132,13 +135,14 @@
 <footer class="site-footer"> 
 	<p>
 	<a class="list" href="https://www.hbz-nrw.de/" target="_blank">hbz NRW</a>
-  <a href="http://www.hbz-nrw.de/de/impressum">Impressum </a>  <a href="http://www.hbz-nrw.de/de/datenschutz"> Datenschutz</a>
+  <a id="footerImprint" href="http://www.hbz-nrw.de/de/impressum">Impressum </a>  <a id="footerPrivacy" href="http://www.hbz-nrw.de/de/datenschutz"> Datenschutz</a>
   <a href="https://github.com/lzv-nrw/File-O-Mat">GitHub</a>
 </p>
 </footer>
 
 <script type="text/javascript">
     $(document).ready(function() { 
+        fnInitStaticTexts(); // i18n-Texte (Sprache siehe data/definition.js) in die statischen Elemente eintragen
         fnStart(); 		
     });
 

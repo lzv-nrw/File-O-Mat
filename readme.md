@@ -12,6 +12,22 @@ Alle Daten werden im Browser der Nutzenden verarbeitet. Nach Verlassen der Seite
 
 Der Fragenkatalog liegt in Form einer Tabelle bei und kann mit jedem Textverarbeitungsprogramm leicht an eigene Bedürfnisse angepasst werden.
 
+## Sprache / Language
+
+Die Applikation steht auf Deutsch und Englisch zur Verfügung:
+
+- **Automatische Erkennung:** Browsersprache Deutsch => Deutsch, jede andere Browsersprache => Englisch.
+- **Manuelle Umschaltung:** kleiner Button im Header (wechselt die Sprache und speichert die Auswahl im Browser).
+
+Die Texte liegen an zwei Orten:
+
+| Ort | Inhalt |
+| --- | --- |
+| `i18n/i18n_de.js`, `i18n/i18n_en.js` | UI-Texte (Buttons, Überschriften, Beschriftungen, Export-Texte) |
+| `data/File-O-Mat.csv` | Fragenkatalog mit den Spalten `Kriterium_eng`, `Frage (eng)`, `Erklärung_eng` für die englische Übersetzung |
+
+Leere Zellen in den englischen Spalten des Fragekatalogs fallen automatisch auf die deutsche Fassung zurück. Neue Spalten dürfen in der CSV beliebig angeordnet sein, die Position wird über die Kopfzeile bestimmt (Antwortspalten `Antwort_N`/`Gewichtung_N` bleiben deutsch).
+
 🚧 Dieses Tool befindet sich noch in der Testphase. Fragen, Anregungen und inhaltliche Hinweise bitte an christian.sievers@hbz-nrw.de 🚧
 
 ## Lokales Starten der Applikation

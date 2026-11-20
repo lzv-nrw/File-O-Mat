@@ -151,6 +151,28 @@ summary {
     line-height: 1 !important;
 }
 
+/* Header rechts: Titel + Sprachumschalter */
+.header-right {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.header-right .language-switch-btn {
+    margin-bottom: 4px;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    padding: 4px 10px;
+    color: #192d46;
+    border-color: #deeaee;
+}
+
+.header-right .language-switch-btn:hover {
+    color: #ffffff;
+    background-color: #192d46;
+    border-color: #192d46;
+}
+
 /* Footer (Absolute Bottom) */
 .site-footer {
     position: absolute;

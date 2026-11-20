@@ -11,6 +11,12 @@
 var arCategoryExplanations = new Array(); // Globales Array für Kriterien-Erklärungen
 var arExplanations = new Array();         // Globales Array für Frage-Erklärungen
 
+// Kopfzeile-Spalte normalisieren: Kleinschreibung + Umlaute vereinheitlichen
+function fnNormalizeHeader(value) {
+	var s = (value || "").trim().toLowerCase();
+	return s.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
+}
+
 function fnTransformCsvToArray(csvData) {
 	var lines = $.csv.toArrays(csvData, {separator: ';'});
 	arCategories = [];
@@ -19,22 +25,61 @@ function fnTransformCsvToArray(csvData) {
 	arExplanations = [];
 	arAnswers = [];
 	
+	// Spaltenpositionen anhand der Kopfzeile bestimmen (sprachabhängig:
+	// "de" => Spalten *_deu, sonst Spalten *_eng mit Rückfall auf Deutsch)
+	var suffix = (language === "de") ? "deu" : "eng";
+	var header = [];
+	if (lines.length > 0) {
+		for (var h = 0; h < lines[0].length; h++) {
+			header.push(fnNormalizeHeader(lines[0][h]));
+		}
+	}
+	function findCol(name) {
+		return header.indexOf(name);
+	}
+	
+	var colCrit = findCol("kriterium_" + suffix);
+	var colCritFallback = findCol("kriterium_deu");
+	var colQuestion = findCol("frage (" + suffix + ")");
+	var colQuestionFallback = findCol("frage (deu)");
+	var colExpl = findCol("erklarung_" + suffix);
+	var colExplFallback = findCol("erklarung_deu");
+	
+	// Antwortspalten (Sprache: deutsch, gemeinsame Spalten)
+	var answerCols = [];
+	for (var n = 1; n <= 5; n++) {
+		var aIdx = findCol("antwort_" + n);
+		var wIdx = findCol("gewichtung_" + n);
+		if (aIdx !== -1 && wIdx !== -1) {
+			answerCols.push({ text: aIdx, weight: wIdx });
+		}
+	}
+	
+	// Helfer: Zellenwert oder Fallback-Zelle (bei leerer Übersetzung)
+	function cell(row, idx, fallbackIdx) {
+		if (idx !== -1 && row[idx] && row[idx].trim() !== "") return row[idx].trim();
+		if (fallbackIdx !== -1 && row[fallbackIdx] && row[fallbackIdx].trim() !== "") return row[fallbackIdx].trim();
+		return "";
+	}
+	
 	for (var i = 1; i < lines.length; i++) {
 		var row = lines[i];
-		if (row.length < 4 || row[0].trim() === "") continue;
+		if (!row || row.length < 4) continue;
 		
-		arCategories.push(row[0]);
-		arCategoryExplanations.push(row[1] ? row[1].trim() : ""); // Index 1: Kriterium-Erklärung
-		arQuestionsLong.push(row[2]);                             // Index 2: Eigentliche Frage
-		arExplanations.push(row[3] ? row[3].trim() : "");         // Index 3: Frage-Erklärung
+		var crit = cell(row, colCrit, colCritFallback);
+		if (crit === "") continue;
+		
+		arCategories.push(crit);
+		arCategoryExplanations.push("");
+		arQuestionsLong.push(cell(row, colQuestion, colQuestionFallback));
+		arExplanations.push(cell(row, colExpl, colExplFallback));
 		
 		var currentAnswers = [];
-		// Antworten starten durch die neue Spalte jetzt bei Index 4
-		for (var j = 4; j < row.length; j += 2) {
-			if (row[j] && row[j].trim() !== "") {
+		for (var j = 0; j < answerCols.length; j++) {
+			if (row[answerCols[j].text] && row[answerCols[j].text].trim() !== "") {
 				currentAnswers.push({
-					text: row[j],
-					weight: parseInt(row[j+1]) || 0
+					text: row[answerCols[j].text],
+					weight: parseInt(row[answerCols[j].weight]) || 0
 				});
 			}
 		}
@@ -60,14 +105,14 @@ function fnStart() {
             }
         }
         
-        // 2. Erklärungstext aufbauen
-        var htmlContent = "<p>Es gibt insgesamt " + totalQuestions + " Fragen, die dabei helfen, das Risiko einzuschätzen, dass ein Format in Zukunft nicht mehr nutzbar sein könnte. Die Fragen sind nach folgenden Kriterien gruppiert:</p>";
+        // 2. Erklärungstext aufbauen (Texte aus i18n/i18n_<sprache>.js)
+        var htmlContent = "<p>" + fnTranslate(TEXT_EXPLANATION_INTRO, { total: totalQuestions }) + "</p>";
         htmlContent += "<ul class='text-left'>";
         for (var j = 0; j < uniqueCategories.length; j++) {
             htmlContent += "<li>" + uniqueCategories[j] + "</li>";
         }
         htmlContent += "</ul>";
-        htmlContent += "<p>Die meisten Fragen lassen sich mit „Ja” oder „Nein” beantworten. Die Antwort „Sonstige” kann gewählt werden, wenn „Ja” oder „Nein” nicht zutrifft, die Antwort nicht bekannt ist oder die Frage übersprungen werden soll.</p><p>Alle Antworten sind durch Punkte gewichtet. Die Auswertung summiert die Punkte je Kategorie. Eine niedrige Gesamtpunktzahl weist auf ein erhöhtes Risiko hin. Eine höhere Gesamtpunktzahl bedeutet hingegen ein geringeres Risiko und zeigt, dass ein Format eher für die Langzeitverfügbarkeit geeignet ist.</p><p>Um die Nachvollziehbarkeit der Beurteilung zu gewährleisten, kann zu jeder Antwort ein Kommentar oder eine kurze Begründung hinterlegt werden.</p><p>Die Auswertung bietet die Möglichkeit, die Antworten und Kommentare noch einmal anzupassen und kann in verschiedene Formate exportiert werden.</p><p>🚧 Dieses Tool befindet sich noch in der Testphase. Fragen, Anregungen und inhaltliche Hinweise bitte an <a href='mailto:christian.sievers@hbz-nrw.de?subject=File-O-Mat'>christian.sievers@hbz-nrw.de</a> 🚧</p>";
+        htmlContent += "<p>" + TEXT_EXPLANATION_ANSWERS + "</p><p>" + TEXT_EXPLANATION_WEIGHTS + "</p><p>" + TEXT_EXPLANATION_COMMENTS + "</p><p>" + TEXT_EXPLANATION_EXPORT + "</p><p>" + TEXT_EXPLANATION_TESTING + "</p>";
         
         // 3. Text einfügen
         $("#descriptionExplanation").empty().append(htmlContent);
@@ -83,7 +128,7 @@ function fnStart() {
 function fnHideWelcomeMessage() { 
 	selectedFormatName = $("#formatNote").val().trim();
 	if (selectedFormatName === "") {
-		selectedFormatName = "unbenanntes Format";
+		selectedFormatName = TEXT_UNNAMED_FORMAT;
 	}
 	
 	$('#sectionDescription').hide().empty(); // Versteckt Startseite
@@ -105,10 +150,10 @@ function fnShowQuestionNumber(questionNumber) {
 		$("#sectionShowQuestions").fadeOut(300).hide();		
         
 		// 1. FRAGEN-ZÄHLER (Frage {x} von {y})
-		$("#showQuestionsCounter").text("Frage " + (questionNumber + 1) + " von " + totalQuestions);
+		$("#showQuestionsCounter").text(fnTranslate(TEXT_QUESTION_COUNTER, { x: questionNumber + 1, y: totalQuestions }));
 
 		// 2. KATEGORIE (Kategorie: {Kategorie})
-		$("#showQuestionsCategory").text("Kategorie: " + arCategories[questionNumber]);
+		$("#showQuestionsCategory").text(TEXT_CATEGORY_PREFIX + arCategories[questionNumber]);
 
 		// 3. EIGENTLICHE FRAGE ({Frage})
         $("#showQuestionsQuestion").empty().html(fnFormatText(arQuestionsLong[questionNumber]));			
@@ -155,9 +200,10 @@ function fnShowQuestionNumber(questionNumber) {
         let commentDiv = $("<div class='row mt-2 mb-3' id='sectionCommentBox'></div>");
         let commentCol = $("<div class='col'></div>");
         let commentGroup = $("<div class='form-group mb-0'></div>");
-        commentGroup.append("<label for='questionComment'>Kommentar (optional):</label>");
+        commentGroup.append("<label for='questionComment'>" + TEXT_COMMENT_LABEL + "</label>");
         
-        let commentInput = $("<textarea class='form-control' id='questionComment' rows='2' placeholder='Kurze Begründung oder Anmerkung zur Antwort...'></textarea>")
+        let commentInput = $("<textarea class='form-control' id='questionComment' rows='2'></textarea>")
+            .attr("placeholder", TEXT_COMMENT_PLACEHOLDER)
             .val(currentComment)
             .on('input', function() {
                 if (!arPersonalPositions[questionNumber]) {
@@ -187,7 +233,7 @@ function fnEvaluationCategories(resultsObj) {
 	$("#resultsTotal").empty(); // Neu: Gesamt-Container leeren
 	$("#resultsDetailed").empty();
 
-	$("#resultsHeading").empty().append("<h2>Auswertung zu: " + selectedFormatName + "</h2>").fadeIn(500);
+	$("#resultsHeading").empty().append("<h2>" + fnTranslate(TEXT_RESULTS_HEADING_FORMAT, { name: selectedFormatName }) + "</h2>").fadeIn(500);
 
 	var tableContent = "<div class='row' role='table'><div class='col'>";
 	
@@ -215,7 +261,7 @@ for (const cat in resultsObj.max) {
     tableContent += "<div class='col col-12 col-md-8 ' role='cell'>";
     tableContent += "<div class='progress' style='height: 30px; position: relative;'>";
     
-    var textToShow = percent + "% (" + achievedPoints + " / " + maxPoints + " Punkte)";
+    var textToShow = percent + "% (" + achievedPoints + " / " + maxPoints + " " + TEXT_POINTS_UNIT + ")";
     
     // Bei 0% wird die Breite auf 0.3% und bg-danger gesetzt, ansonsten ist das visuell nicht deutlich genug 
     if (percent === 0) {
@@ -235,13 +281,13 @@ for (const cat in resultsObj.max) {
 
 	// GESAMTPUNKTZAHL GENERIEREN
     var totalPercent = fnPercentage(totalAchieved, totalMax);
-    var totalTextToShow = totalPercent + "% (" + totalAchieved + " / " + totalMax + " Punkte)";
+    var totalTextToShow = totalPercent + "% (" + totalAchieved + " / " + totalMax + " " + TEXT_POINTS_UNIT + ")";
 
 	var totalContent = "<div class='border rounded p-4 shadow-sm' role='row'>";
 	totalContent += "<div class='row align-items-center'>";
 	
 	totalContent += "<div class='col col-12 col-md-4' role='cell'>";
-	totalContent += "<p class='mb-0'>Gesamtpunktzahl</p>";
+	totalContent += "<p class='mb-0'>" + TEXT_RESULTS_TOTAL_LABEL + "</p>";
 	totalContent += "</div>";
 
 
@@ -256,11 +302,11 @@ for (const cat in resultsObj.max) {
 	// DETAILLIERTE ANTWORTÜBERSICHT (Einklappbar via <details> & <summary>)
     var openAttr = isDetailedOpen ? " open" : "";
 	var detailedContent = "<details class='mt-4'" + openAttr + ">";
-	detailedContent += "<summary class='' style='cursor: pointer; user-select: none;'>Detaillierte Antwortübersicht</summary>";
+	detailedContent += "<summary class='' style='cursor: pointer; user-select: none;'>" + TEXT_RESULTS_DETAIL_SUMMARY + "</summary>";
 	detailedContent += "<div class='table-responsive mt-3'>";
 	detailedContent += "<table class='table table-bordered'>";
 	// Spalte "Punkte" entfernt, Breiten für Kriterium, Frage, Antwort und Kommentar angepasst:
-	detailedContent += "<thead class='thead-light'><tr><th style='width: 15%;'>Kriterium</th><th style='width: 35%;'>Frage</th><th style='width: 20%;'>Antwort (Punkte)</th><th style='width: 30%;'>Kommentar</th></tr></thead>";
+	detailedContent += "<thead class='thead-light'><tr><th style='width: 15%;'>" + TEXT_TABLE_HEADER_CRITERION + "</th><th style='width: 35%;'>" + TEXT_TABLE_HEADER_QUESTION + "</th><th style='width: 20%;'>" + TEXT_TABLE_HEADER_ANSWER + "</th><th style='width: 30%;'>" + TEXT_TABLE_HEADER_COMMENT + "</th></tr></thead>";
 	detailedContent += "<tbody id='detailedTableBody'></tbody></table></div>";
 	detailedContent += "</details>";
 
@@ -306,7 +352,8 @@ for (let i = 0; i < totalQuestions; i++) {
 
 		// Kommentar-Spalte (Textarea statt Input für automatischen Zeilenumbruch / Vollanzeige)
 		let tdComment = $("<td></td>");
-		let commentInputTable = $("<textarea class='form-control form-control-sm' rows='1' placeholder='Kommentar...' style='resize: vertical; min-height: 31px;'></textarea>")
+		let commentInputTable = $("<textarea class='form-control form-control-sm' rows='1' style='resize: vertical; min-height: 31px;'></textarea>")
+			.attr("placeholder", TEXT_COMMENT_PLACEHOLDER_SHORT)
 			.val(currentComment)
 			.on('input', function() {
 				// Automatische Höhenanpassung beim Tippen
@@ -343,7 +390,7 @@ for (let i = 0; i < totalQuestions; i++) {
 function fnFormatText(text) {
     if (!text) return "";
 
-    var rawFormatName = selectedFormatName || "Dateiformat";
+    var rawFormatName = selectedFormatName || TEXT_FORMAT_FALLBACK;
 
     var formatted = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function(match, label, url) {
         url = url.trim();
@@ -386,16 +433,16 @@ function fnExportHTML() {
     // Detaillierte Ansicht in der Export-Datei standardmäßig aufklappen
     resultsContent.find("details").attr("open", "open");
 
-    // Datum und Uhrzeit der Erstellung
-    var currentDate = new Date().toLocaleString("de-DE");
+    // Datum und Uhrzeit der Erstellung (nach aktueller Sprache formatiert)
+    var currentDate = new Date().toLocaleString(language === "de" ? "de-DE" : "en-GB");
 
     // 2. Einbettung der Styles direkt aus default.css
     var fullHtml = `<!DOCTYPE html>
-<html lang="de">
+<html lang="${language}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Auswertung: ${selectedFormatName}</title>
+  <title>${fnTranslate(TEXT_EXPORT_TITLE, { name: selectedFormatName })}</title>
   
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -454,7 +501,7 @@ function fnExportHTML() {
     ${resultsContent.html()}
     <hr class="mt-5">
     <footer class="text-muted text-center" style="font-size: 0.9rem;">
-      <p>Generiert mit <a href="https://www.lzv.nrw/file-o-mat/">File-O-Mat</a> am ${currentDate}</p>
+      <p>${fnTranslate(TEXT_EXPORT_FOOTER, { date: currentDate })}</p>
     </footer>
   </div>
 </body>
@@ -462,7 +509,7 @@ function fnExportHTML() {
 
     // 3. Download als .html-Datei im Browser anstoßen
     var blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
-    var fileName = "Auswertung_" + selectedFormatName.replace(/[^a-z0-9_-]/gi, "_") + ".html";
+    var fileName = TEXT_EXPORT_FILENAME_PREFIX + selectedFormatName.replace(/[^a-z0-9_-]/gi, "_") + ".html";
 
     var link = document.createElement("a");
     link.href = URL.createObjectURL(blob);

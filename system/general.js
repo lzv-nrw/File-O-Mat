@@ -18,6 +18,41 @@ var totalQuestions = 0;
 
 var selectedFormatName = ""; 
 
+// Ersetzt Platzhalter ({x}, {name}, ...) in i18n-Vorlagentexten
+function fnTranslate(template, values) {
+	if (typeof template === "undefined") return "";
+	var result = template;
+	for (var key in values) {
+		result = result.split("{" + key + "}").join(values[key]);
+	}
+	return result;
+}
+
+// Sprachumschalter im Header: Auswahl merken und Seite neu laden
+function fnSwitchLanguage() {
+	var next = (language === "de") ? "en" : "de";
+	try { localStorage.setItem("fileomat_language", next); } catch (e) {}
+	location.reload();
+}
+
+// Statistische Texte (HTML) mit den i18n-Texten befüllen
+function fnInitStaticTexts() {
+	document.documentElement.setAttribute("lang", language);
+	$("#languageSwitchButton").text(language === "de" ? "EN" : "DE").attr("title", TEXT_LANGUAGE_SWITCH);
+	$("#descriptionText").text(TEXT_DESCRIPTION_TEXT);
+	$("#formatLabel").html("<strong>" + TEXT_FORMAT_LABEL + "</strong>");
+	$("#formatNote").attr("placeholder", TEXT_FORMAT_PLACEHOLDER);
+	$("#descriptionButtonStart").text(TEXT_BUTTON_START);
+	$("#explanationHeading").text(TEXT_EXPLANATION_HEADING);
+	$("#explanationButtonNext").text(TEXT_BUTTON_START_QUESTIONS);
+	$("#showQuestionsQuestion").text(TEXT_QUESTION_LOADING);
+	$("#resultsHeadingText").text(TEXT_RESULTS_HEADING);
+	$("#resultsPrintButton").text(TEXT_BUTTON_PRINT);
+	$("#resultsExportButton").text(TEXT_BUTTON_EXPORT);
+	$("#footerImprint").text(TEXT_FOOTER_IMPRINT);
+	$("#footerPrivacy").text(TEXT_FOOTER_PRIVACY);
+}
+
 function fnReadCsv(csvFile, fnCallback) {
  $.ajax({ 
 	type: "GET", 
@@ -27,7 +62,7 @@ function fnReadCsv(csvFile, fnCallback) {
 	contentType: "application/x-www-form-urlencoded",
 	error: function(objXML, textStatus, errorThrown) {
 		console.log("Fehler beim Laden der Datei: " + csvFile);
-		$("#descriptionExplanation").html("<span class='text-danger'>Fehler: Die Fragen-Datei konnte nicht geladen werden. Bitte den Administrator informieren.</span>");
+		$("#descriptionExplanation").html("<span class='text-danger'>" + TEXT_CSV_LOAD_ERROR + "</span>");
 	}
  }).done(function(data) {
 	fnCallback(data);

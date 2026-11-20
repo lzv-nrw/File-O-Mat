@@ -1,40 +1,54 @@
-// ENGLISH LANGUAGE TEXTS http://www.mat-o-wahl.de
+// ENGLISH TEXTS
+// File-O-Mat / Language: English
 
-// Buttons
-var TEXT_START = "Let's start"
-var TEXT_VOTING_PRO = "Agree"
-var TEXT_VOTING_NEUTRAL = "No opinion"
-var TEXT_VOTING_CONTRA = "Disagree"
-var TEXT_VOTING_SKIP = "Skip (don't count)"
-var TEXT_VOTING_DOUBLE = "Very important to me"
+// Start page
+var TEXT_DESCRIPTION_TEXT = "A simple questionnaire that helps you evaluate file formats for their suitability for long-term availability.";
+var TEXT_FORMAT_LABEL = "File format to be evaluated (e.g. PDF, TIFF, XML):";
+var TEXT_FORMAT_PLACEHOLDER = "Enter format name here...";
+var TEXT_BUTTON_START = "Start";
 
-// Statistic
-var TEXT_ALLOW_STATISTIC = "Allow anonymous analytics (prognosis)? See <a href='"+imprintPrivacyUrl+"' target='_blank'>privacy statement</a>." // to be deleted
+// Explanation page
+var TEXT_EXPLANATION_HEADING = "Evaluation guide";
+var TEXT_EXPLANATION_INTRO = "There are {total} questions in total that help you assess the risk that a format may no longer be usable in the future. The questions are grouped by the following criteria:";
+var TEXT_EXPLANATION_ANSWERS = "Most questions can be answered with \"Yes\" or \"No\". The answer \"Sonstige\" (Other) can be chosen when neither applies, the answer is not known, or the question should be skipped.";
+var TEXT_EXPLANATION_WEIGHTS = "All answers are weighted by points. The evaluation sums up the points per criterion. A low total score indicates an increased risk. A higher total score means a lower risk and indicates that a format is more suitable for long-term availability.";
+var TEXT_EXPLANATION_COMMENTS = "To ensure the assessment remains traceable, a comment or short justification can be added to each answer.";
+var TEXT_EXPLANATION_EXPORT = "The results allow you to adjust answers and comments afterwards and the evaluation can be exported in various formats.";
+var TEXT_EXPLANATION_TESTING = "🚧 This tool is still in the testing phase. Questions, suggestions and content-related remarks please send to <a href='mailto:christian.sievers@hbz-nrw.de?subject=File-O-Mat'>christian.sievers@hbz-nrw.de</a> 🚧";
+var TEXT_BUTTON_START_QUESTIONS = "Start questions";
 
-var TEXT_ALLOW_STATISTIC_TITLE = "Before we'll show your results ..."
-var TEXT_ALLOW_STATISTIC_TEXT = "Will you allow to use <strong>anonymous</strong> data for statistics according to our <a href='"+imprintPrivacyUrl+"' target='_blank'>privacy statement</a>? This helps us (the owner(s) of this site) to improve this application."
-var TEXT_ALLOW_STATISTIC_YES = "Yes, sure"
-var TEXT_ALLOW_STATISTIC_NO = "No, thanks."
-
-// Footer
-var TEXT_IMPRINT = "[§] Legal Notice"
-var TEXT_RESTART = "[&#x21BB;] Restart questionnaire"
+// Questions
+var TEXT_QUESTION_LOADING = "Loading question...";
+var TEXT_QUESTION_COUNTER = "Question {x} of {y}";
+var TEXT_CATEGORY_PREFIX = "Category: ";
+var TEXT_UNNAMED_FORMAT = "unnamed format";
+var TEXT_FORMAT_FALLBACK = "file format";
+var TEXT_COMMENT_LABEL = "Comment (optional):";
+var TEXT_COMMENT_PLACEHOLDER = "Short reasoning or note on the answer...";
+var TEXT_COMMENT_PLACEHOLDER_SHORT = "Comment...";
 
 // Results
-var TEXT_RESULTS_HEADING = "Your matches with the different positions"
+var TEXT_RESULTS_HEADING = "Results by criterion";
+var TEXT_RESULTS_HEADING_FORMAT = "Evaluation of: {name}";
+var TEXT_RESULTS_TOTAL_LABEL = "Total score";
+var TEXT_POINTS_UNIT = "points";
+var TEXT_RESULTS_DETAIL_SUMMARY = "Detailed answer overview";
+var TEXT_TABLE_HEADER_CRITERION = "Criterion";
+var TEXT_TABLE_HEADER_QUESTION = "Question";
+var TEXT_TABLE_HEADER_ANSWER = "Answer (points)";
+var TEXT_TABLE_HEADER_COMMENT = "Comment";
+var TEXT_BUTTON_PRINT = "Save as PDF / Print";
+var TEXT_BUTTON_EXPORT = "Export results as HTML";
 
-var TEXT_RESULTS_INFO_THESES = "You can adjust your own opinion in the second row and reevaluate the result. <br /> Answers to the questions are shown on click on the corresponding question."
-var TEXT_RESULTS_INFO_PARTIES = "Analysis"
+// Footer
+var TEXT_FOOTER_IMPRINT = "Legal notice";
+var TEXT_FOOTER_PRIVACY = "Privacy policy";
 
-var TEXT_RESULTS_BUTTON_THESES = "Questions and answers of parties"
-var TEXT_RESULTS_BUTTON_PARTIES= "All answers of the parties"
+// HTML export
+var TEXT_EXPORT_TITLE = "Evaluation: {name}";
+var TEXT_EXPORT_FOOTER = "Generated with <a href='https://www.lzv.nrw/file-o-mat/'>File-O-Mat</a> on {date}";
+var TEXT_EXPORT_FILENAME_PREFIX = "Evaluation_";
 
-// The following words may be used as ALT-Text or headers on the results-page 
-var TEXT_QUESTION = "Question"
-var TEXT_POSITION_PARTY = "Opinion of party"
-var TEXT_ANSWER_PARTY = "Answer of party"
-var TEXT_ANSWER_USER = "Your answer"
-var TEXT_IMAGE = "picture or logo"
-var TEXT_PARTY = "Party"
-var TEXT_ANSWER_NORMAL = "Question in single rating"
-var TEXT_ANSWER_DOUBLE = "Question in double rating" 
+// Miscellaneous
+var TEXT_LANGUAGE_SWITCH = "Switch language";
+var TEXT_CSV_LOAD_ERROR = "Error: The questions file could not be loaded. Please contact the administrator.";
