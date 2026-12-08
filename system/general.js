@@ -51,6 +51,9 @@ function fnInitStaticTexts() {
 	$("#resultsExportButton").text(TEXT_BUTTON_EXPORT);
 	$("#footerImprint").text(TEXT_FOOTER_IMPRINT);
 	$("#footerPrivacy").text(TEXT_FOOTER_PRIVACY);
+	$("#infoModalLabel").text(TEXT_INFO_MODAL_HEADING);
+	$("#infoModalBody").html(TEXT_INFO_MODAL_BODY);
+	$("#infoModalCloseButton").text(TEXT_INFO_MODAL_CLOSE);
 }
 
 function fnReadCsv(csvFile, fnCallback) {

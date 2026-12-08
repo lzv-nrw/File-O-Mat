@@ -30,6 +30,7 @@
       <img src="lzv-nrw-logo.png" alt="LZV NRW Logo" class="header-logo">
     </a>
     <div class="header-right">
+	  <button type="button" id="infoButton" class="btn btn-sm btn-outline-secondary info-btn" data-toggle="modal" data-target="#infoModal">🛈</button>
 	  <button type="button" id="languageSwitchButton" class="btn btn-sm btn-outline-secondary language-switch-btn" onclick="fnSwitchLanguage()">EN</button>
       <h1 class="header-title"><a href="https://www.lzv.nrw/file-o-mat/">File-O-Mat</a></h1>
     </div>
@@ -129,6 +130,24 @@
 		</div>
 	</section>
 	
+</div>
+
+<!-- INFO-MODAL (über den 🛈-Button im Header erreichbar) -->
+<div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="infoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="infoModalLabel">Über File-O-Mat</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Schließen">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body" id="infoModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="infoModalCloseButton" data-dismiss="modal">Schließen</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- FOOTER -->

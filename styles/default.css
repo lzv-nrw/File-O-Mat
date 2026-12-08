@@ -158,7 +158,9 @@ summary {
     gap: 0.75rem;
 }
 
-.header-right .language-switch-btn {
+/* Info-Button und Sprachumschalter: gleiche Größe, Farbe und Ausrichtung */
+.header-right .language-switch-btn,
+.header-right .info-btn {
     /* Untere Kante des Buttons = untere Linie der .header-title  */
     margin-bottom: -2px;
     font-size: 0.8rem;
@@ -168,10 +170,18 @@ summary {
     border-color: #deeaee;
 }
 
-.header-right .language-switch-btn:hover {
+.header-right .language-switch-btn:hover,
+.header-right .info-btn:hover {
     color: #ffffff;
     background-color: #192d46;
     border-color: #192d46;
+}
+
+/* Abstand Info-Button -> Sprachumschalter = Abstand Sprachumschalter -> Titel:
+   die .btn-Marginals (0.5em) würden ansonsten zwischen den beiden Buttons doppelt
+   angesetzt, während der Titel links keine Margin hat */
+.header-right .info-btn {
+    margin-right: 0;
 }
 
 /* Footer (Absolute Bottom) */
