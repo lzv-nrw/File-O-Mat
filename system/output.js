@@ -11,12 +11,6 @@
 var arCategoryExplanations = new Array(); // Globales Array für Kriterien-Erklärungen
 var arExplanations = new Array();         // Globales Array für Frage-Erklärungen
 
-// Kopfzeile-Spalte normalisieren: Kleinschreibung + Umlaute vereinheitlichen
-function fnNormalizeHeader(value) {
-	var s = (value || "").trim().toLowerCase();
-	return s.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
-}
-
 // Anzeigetext einer Antwort in der aktuellen Sprache (Rückfall auf die andere Sprache, falls die Zelle leer ist)
 function fnAnswerText(answer) {
 	if (!answer) return "";
@@ -38,33 +32,24 @@ function fnTransformCsvToArray(csvData) {
 	// Spaltenpositionen anhand der Kopfzeile bestimmen (sprachabhängig:
 	// "de" => Spalten *_deu, sonst Spalten *_eng mit Rückfall auf Deutsch)
 	var suffix = (language === "de") ? "deu" : "eng";
-	var header = [];
-	if (lines.length > 0) {
-		for (var h = 0; h < lines[0].length; h++) {
-			header.push(fnNormalizeHeader(lines[0][h]));
-		}
-	}
+	var header = (lines.length > 0) ? lines[0] : [];
 	function findCol(name) {
 		return header.indexOf(name);
 	}
 	
-	var colCrit = findCol("kriterium_" + suffix);
-	var colCritFallback = findCol("kriterium_deu");
-	var colQuestion = findCol("frage_" + suffix);
-	var colQuestionFallback = findCol("frage_deu");
-	// "Erklärung" ohne Umlaut kann "Erklaerung" (ae) oder "Erklarung" (a) heißen:
-	// beide Schreibweisen abfragen
-	var colExpl = findCol("erklaerung_" + suffix);
-	if (colExpl === -1) colExpl = findCol("erklarung_" + suffix);
-	var colExplFallback = findCol("erklaerung_deu");
-	if (colExplFallback === -1) colExplFallback = findCol("erklarung_deu");
+	var colCrit = findCol("Kriterium_" + suffix);
+	var colCritFallback = findCol("Kriterium_deu");
+	var colQuestion = findCol("Frage_" + suffix);
+	var colQuestionFallback = findCol("Frage_deu");
+	var colExpl = findCol("Erklaerung_" + suffix);
+	var colExplFallback = findCol("Erklaerung_deu");
 	
 	// Antwortspalten (zweisprachig: AntwortN_deu / AntwortN_eng) plus Gewichtungen (sprachunabhängig: Gewichtung_N)
 	var answerCols = [];
 	for (var n = 1; n <= 5; n++) {
-		var aIdxDeu = findCol("antwort" + n + "_deu");
-		var aIdxEng = findCol("antwort" + n + "_eng");
-		var wIdx = findCol("gewichtung_" + n);
+		var aIdxDeu = findCol("Antwort" + n + "_deu");
+		var aIdxEng = findCol("Antwort" + n + "_eng");
+		var wIdx = findCol("Gewichtung_" + n);
 		if ((aIdxDeu !== -1 || aIdxEng !== -1) && wIdx !== -1) {
 			answerCols.push({ textDeu: aIdxDeu, textEng: aIdxEng, weight: wIdx });
 		}

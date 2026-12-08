@@ -24,7 +24,7 @@ Die Texte liegen an zwei Orten:
 | Ort | Inhalt |
 | --- | --- |
 | `i18n/i18n_de.js`, `i18n/i18n_en.js` | UI-Texte (Buttons, Überschriften, Beschriftungen, Export-Texte) |
-| `data/File-O-Mat.csv` | Fragenkatalog mit den Spalten `Kriterium_eng`, `Frage_eng`, `Erklärung_eng` sowie `AntwortN_eng` (N = 1–4) für die englische Übersetzung |
+| `data/File-O-Mat.csv` | Fragenkatalog mit den Spalten `Kriterium_eng`, `Frage_eng`, `Erklaerung_eng` sowie `AntwortN_eng` (N = 1–4) für die englische Übersetzung |
 
 Leere Zellen in den englischen Spalten des Fragekatalogs fallen automatisch auf die deutsche Fassung zurück. Neue Spalten dürfen in der CSV beliebig angeordnet sein, die Position wird über die Kopfzeile bestimmt (alle Spalten enden auf `_deu` oder `_eng`; die Gewichtungen `Gewichtung_N` sind sprachunabhängig).
 
