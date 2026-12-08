@@ -28,7 +28,9 @@ Die Texte liegen an zwei Orten:
 
 Leere Zellen in den englischen Spalten des Fragekatalogs fallen automatisch auf die deutsche Fassung zurück. Neue Spalten dürfen in der CSV beliebig angeordnet sein, die Position wird über die Kopfzeile bestimmt (alle Spalten enden auf `_deu` oder `_eng`; die Gewichtungen `Gewichtung_N` sind sprachunabhängig).
 
-🚧 Dieses Tool befindet sich noch in der Testphase. Fragen, Anregungen und inhaltliche Hinweise bitte an christian.sievers@hbz-nrw.de 🚧
+## Testphase
+
+🚧 Dieses Tool befindet sich noch in der Testphase. Fragen, Anregungen und (inhaltliche wie technische) Hinweise bitte an christian.sievers@hbz-nrw.de 🚧
 
 ## Lokales Starten der Applikation
 
