@@ -159,7 +159,8 @@ summary {
 }
 
 .header-right .language-switch-btn {
-    margin-bottom: 4px;
+    /* Untere Kante des Buttons = untere Linie der .header-title  */
+    margin-bottom: -2px;
     font-size: 0.8rem;
     line-height: 1.2;
     padding: 4px 10px;
