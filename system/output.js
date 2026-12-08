@@ -17,6 +17,16 @@ function fnNormalizeHeader(value) {
 	return s.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
 }
 
+// Anzeigetext einer Antwort in der aktuellen Sprache (Rückfall auf die andere Sprache, falls die Zelle leer ist)
+function fnAnswerText(answer) {
+	if (!answer) return "";
+	var primary = (language === "de") ? answer.textDeu : answer.textEng;
+	var secondary = (language === "de") ? answer.textEng : answer.textDeu;
+	if (primary && primary.trim() !== "") return primary;
+	if (secondary && secondary.trim() !== "") return secondary;
+	return "";
+}
+
 function fnTransformCsvToArray(csvData) {
 	var lines = $.csv.toArrays(csvData, {separator: ';'});
 	arCategories = [];
@@ -40,18 +50,23 @@ function fnTransformCsvToArray(csvData) {
 	
 	var colCrit = findCol("kriterium_" + suffix);
 	var colCritFallback = findCol("kriterium_deu");
-	var colQuestion = findCol("frage (" + suffix + ")");
-	var colQuestionFallback = findCol("frage (deu)");
-	var colExpl = findCol("erklarung_" + suffix);
-	var colExplFallback = findCol("erklarung_deu");
+	var colQuestion = findCol("frage_" + suffix);
+	var colQuestionFallback = findCol("frage_deu");
+	// "Erklärung" ohne Umlaut kann "Erklaerung" (ae) oder "Erklarung" (a) heißen:
+	// beide Schreibweisen abfragen
+	var colExpl = findCol("erklaerung_" + suffix);
+	if (colExpl === -1) colExpl = findCol("erklarung_" + suffix);
+	var colExplFallback = findCol("erklaerung_deu");
+	if (colExplFallback === -1) colExplFallback = findCol("erklarung_deu");
 	
-	// Antwortspalten (Sprache: deutsch, gemeinsame Spalten)
+	// Antwortspalten (zweisprachig: AntwortN_deu / AntwortN_eng) plus Gewichtungen (sprachunabhängig: Gewichtung_N)
 	var answerCols = [];
 	for (var n = 1; n <= 5; n++) {
-		var aIdx = findCol("antwort_" + n);
+		var aIdxDeu = findCol("antwort" + n + "_deu");
+		var aIdxEng = findCol("antwort" + n + "_eng");
 		var wIdx = findCol("gewichtung_" + n);
-		if (aIdx !== -1 && wIdx !== -1) {
-			answerCols.push({ text: aIdx, weight: wIdx });
+		if ((aIdxDeu !== -1 || aIdxEng !== -1) && wIdx !== -1) {
+			answerCols.push({ textDeu: aIdxDeu, textEng: aIdxEng, weight: wIdx });
 		}
 	}
 	
@@ -76,9 +91,12 @@ function fnTransformCsvToArray(csvData) {
 		
 		var currentAnswers = [];
 		for (var j = 0; j < answerCols.length; j++) {
-			if (row[answerCols[j].text] && row[answerCols[j].text].trim() !== "") {
+			var textDeu = cell(row, answerCols[j].textDeu, -1);
+			var textEng = cell(row, answerCols[j].textEng, answerCols[j].textDeu); // leere engl. Zelle => Deutsche
+			if (textDeu !== "" || textEng !== "") {
 				currentAnswers.push({
-					text: row[answerCols[j].text],
+					textDeu: textDeu,
+					textEng: textEng,
 					weight: parseInt(row[answerCols[j].weight]) || 0
 				});
 			}
@@ -179,13 +197,14 @@ function fnShowQuestionNumber(questionNumber) {
         for(let i=0; i < currentAnswers.length; i++) {
             let btnCol = $("<div class='col mt-2'></div>");
             let btn = $("<button type='button' class='btn btn-primary btn-lg btn-block'></button>")
-                .text(currentAnswers[i].text)
+                .text(fnAnswerText(currentAnswers[i]))
                 .click(function() {
                     // Kommentar direkt aus dem Textfeld auslesen (falls bereits was eingetippt wurde)
                     let commentVal = $("#questionComment").length ? $("#questionComment").val() : (arPersonalPositions[questionNumber] ? arPersonalPositions[questionNumber].comment : "");
                     
                     arPersonalPositions[questionNumber] = { 
-                        text: currentAnswers[i].text, 
+                        idx: i,
+                        text: fnAnswerText(currentAnswers[i]), 
                         weight: currentAnswers[i].weight,
                         comment: commentVal
                     };
@@ -317,6 +336,7 @@ for (let i = 0; i < totalQuestions; i++) {
 		let cat = arCategories[i];
 		let question = arQuestionsLong[i];
 		let currentAnswerText = arPersonalPositions[i] ? arPersonalPositions[i].text : "";
+		let currentAnswerIdx = (arPersonalPositions[i] && arPersonalPositions[i].idx !== undefined) ? arPersonalPositions[i].idx : -1;
 		let answerWeight = arPersonalPositions[i] ? arPersonalPositions[i].weight : 0;
 		let currentComment = arPersonalPositions[i] && arPersonalPositions[i].comment ? arPersonalPositions[i].comment : "";
 
@@ -328,18 +348,19 @@ for (let i = 0; i < totalQuestions; i++) {
 		let selectEl = $("<select class='form-control form-control-sm'></select>");
 		
 		for (let j = 0; j < arAnswers[i].length; j++) {
-			let opt = $("<option></option>").val(j).text(arAnswers[i][j].text + " (" + arAnswers[i][j].weight + ")");
-			if (arAnswers[i][j].text === currentAnswerText) {
+			let opt = $("<option></option>").val(j).text(fnAnswerText(arAnswers[i][j]) + " (" + arAnswers[i][j].weight + ")");
+			if (j === currentAnswerIdx) {
 				opt.attr("selected", "selected");
 			}
 			selectEl.append(opt);
 		}
 
 		selectEl.change(function() {
-			let selectedIdx = $(this).val();
+			let selectedIdx = parseInt($(this).val(), 10);
 			let existingComment = arPersonalPositions[i] ? arPersonalPositions[i].comment : "";
 			arPersonalPositions[i] = {
-				text: arAnswers[i][selectedIdx].text,
+				idx: selectedIdx,
+				text: fnAnswerText(arAnswers[i][selectedIdx]),
 				weight: arAnswers[i][selectedIdx].weight,
 				comment: existingComment
 			};
@@ -361,7 +382,7 @@ for (let i = 0; i < totalQuestions; i++) {
 				this.style.height = (this.scrollHeight) + 'px';
 
 				if (!arPersonalPositions[i]) {
-					arPersonalPositions[i] = { text: currentAnswerText, weight: answerWeight, comment: "" };
+					arPersonalPositions[i] = { idx: currentAnswerIdx, text: currentAnswerText, weight: answerWeight, comment: "" };
 				}
 				arPersonalPositions[i].comment = $(this).val();
 			});
