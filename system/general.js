@@ -74,6 +74,7 @@ function fnEvaluation() {
 	$("#sectionShowQuestions").empty().hide();
 	$("#sectionVotingButtons").empty().hide();	
 	$("#sectionNavigation").empty().hide();
+	$("#sectionCommentBox").empty().hide();
 	
 	var categoryScores = {};
 	var categoryMax = {};
