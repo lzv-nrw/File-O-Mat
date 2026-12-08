@@ -9,12 +9,17 @@ var TEXT_BUTTON_START = "Start";
 
 // Erklärungsseite
 var TEXT_EXPLANATION_HEADING = "Hinweise zur Evaluierung";
-var TEXT_EXPLANATION_INTRO = "Es gibt insgesamt {total} Fragen, die dabei helfen, das Risiko einzuschätzen, dass ein Format in Zukunft nicht mehr nutzbar sein könnte. Die Fragen sind nach folgenden Kriterien gruppiert:";
-var TEXT_EXPLANATION_ANSWERS = "Die meisten Fragen lassen sich mit „Ja” oder „Nein” beantworten. Die Antwort „Sonstige” kann gewählt werden, wenn „Ja” oder „Nein” nicht zutrifft, die Antwort nicht bekannt ist oder die Frage übersprungen werden soll.";
-var TEXT_EXPLANATION_WEIGHTS = "Alle Antworten sind durch Punkte gewichtet. Die Auswertung summiert die Punkte je Kategorie. Eine niedrige Gesamtpunktzahl weist auf ein erhöhtes Risiko hin. Eine höhere Gesamtpunktzahl bedeutet hingegen ein geringeres Risiko und zeigt, dass ein Format eher für die Langzeitverfügbarkeit geeignet ist.";
-var TEXT_EXPLANATION_COMMENTS = "Um die Nachvollziehbarkeit der Beurteilung zu gewährleisten, kann zu jeder Antwort ein Kommentar oder eine kurze Begründung hinterlegt werden.";
-var TEXT_EXPLANATION_EXPORT = "Die Auswertung bietet die Möglichkeit, die Antworten und Kommentare noch einmal anzupassen und kann in verschiedene Formate exportiert werden.";
-var TEXT_EXPLANATION_TESTING = "🚧 Dieses Tool befindet sich noch in der Testphase. Fragen, Anregungen und inhaltliche Hinweise bitte an <a href='mailto:christian.sievers@hbz-nrw.de?subject=File-O-Mat'>christian.sievers@hbz-nrw.de</a> 🚧";
+// Erklärungstext als ein Block (HTML). Platzhalter, die beim Rendern ersetzt werden:
+// {total} = Anzahl der Fragen, {categories} = HTML-Liste der Kriterien
+var TEXT_EXPLANATION_BODY = `
+<p>Es gibt insgesamt {total} Fragen, die dabei helfen, das Risiko einzuschätzen, dass ein Format in Zukunft nicht mehr nutzbar sein könnte. Die Fragen sind nach folgenden Kriterien gruppiert:</p>
+{categories}
+<p>Die meisten Fragen lassen sich mit „Ja” oder „Nein” beantworten. Die Antwort „Sonstige” kann gewählt werden, wenn „Ja” oder „Nein” nicht zutrifft, die Antwort nicht bekannt ist oder die Frage übersprungen werden soll.</p>
+<p>Alle Antworten sind durch Punkte gewichtet. Die Auswertung summiert die Punkte je Kategorie. Eine niedrige Gesamtpunktzahl weist auf ein erhöhtes Risiko hin. Eine höhere Gesamtpunktzahl bedeutet hingegen ein geringeres Risiko und zeigt, dass ein Format eher für die Langzeitverfügbarkeit geeignet ist.</p>
+<p>Um die Nachvollziehbarkeit der Beurteilung zu gewährleisten, kann zu jeder Antwort ein Kommentar oder eine kurze Begründung hinterlegt werden.</p>
+<p>Die Auswertung bietet die Möglichkeit, die Antworten und Kommentare noch einmal anzupassen und kann in verschiedene Formate exportiert werden.</p>
+<p>🚧 Dieses Tool befindet sich noch in der Testphase. Anregungen, technische Hinweise und inhaltliches Feedback bitte an <a href='mailto:christian.sievers@hbz-nrw.de?subject=File-O-Mat'>christian.sievers@hbz-nrw.de</a> 🚧</p>
+`;
 var TEXT_BUTTON_START_QUESTIONS = "Fragen starten";
 
 // Fragen

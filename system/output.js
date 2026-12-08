@@ -108,14 +108,14 @@ function fnStart() {
             }
         }
         
-        // 2. Erklärungstext aufbauen (Texte aus i18n/i18n_<sprache>.js)
-        var htmlContent = "<p>" + fnTranslate(TEXT_EXPLANATION_INTRO, { total: totalQuestions }) + "</p>";
-        htmlContent += "<ul class='text-left'>";
+        // 2. Erklärungstext aufbauen (einer Block aus i18n/i18n_<sprache>.js;
+        //    {total} = Anzahl Fragen, {categories} = HTML-Liste der Kriterien)
+        var categoriesHtml = "<ul class='text-left'>";
         for (var j = 0; j < uniqueCategories.length; j++) {
-            htmlContent += "<li>" + uniqueCategories[j] + "</li>";
+            categoriesHtml += "<li>" + uniqueCategories[j] + "</li>";
         }
-        htmlContent += "</ul>";
-        htmlContent += "<p>" + TEXT_EXPLANATION_ANSWERS + "</p><p>" + TEXT_EXPLANATION_WEIGHTS + "</p><p>" + TEXT_EXPLANATION_COMMENTS + "</p><p>" + TEXT_EXPLANATION_EXPORT + "</p><p>" + TEXT_EXPLANATION_TESTING + "</p>";
+        categoriesHtml += "</ul>";
+        var htmlContent = fnTranslate(TEXT_EXPLANATION_BODY, { total: totalQuestions, categories: categoriesHtml });
         
         // 3. Text einfügen
         $("#descriptionExplanation").empty().append(htmlContent);
